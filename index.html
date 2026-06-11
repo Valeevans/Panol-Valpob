@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retiro de Pañol – MVV</title>
+<style>
+  :root {
+    --azul: #0f3057;
+    --azul-claro: #1f6feb;
+    --gris-fondo: #f4f6f8;
+    --gris-borde: #d7dde3;
+    --rojo: #c0392b;
+    --verde: #1e7e34;
+    --texto: #1c2733;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--gris-fondo);
+    color: var(--texto);
+    padding: 0 0 40px 0;
+  }
+  header {
+    background: var(--azul);
+    color: #fff;
+    padding: 20px 16px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    opacity: 0.85;
+  }
+  main {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid var(--gris-borde);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--azul);
+  }
+  input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #fff;
+    margin-bottom: 14px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus {
+    outline: 2px solid var(--azul-claro);
+    border-color: var(--azul-claro);
+  }
+  .item-card {
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+    position: relative;
+    background: #fbfcfd;
+  }
+  .item-card .item-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--azul-claro);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .stock-info {
+    font-size: 0.8rem;
+    color: #5a6b7a;
+    margin: -8px 0 14px;
+  }
+  .stock-info.low { color: var(--rojo); font-weight: 600; }
+  .remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--rojo);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+  }
+  .add-btn {
+    width: 100%;
+    padding: 14px;
+    border: 2px dashed var(--azul-claro);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--azul-claro);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-bottom: 14px;
+  }
+  .add-btn:active { background: #eaf2ff; }
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--verde);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+  .submit-btn:disabled {
+    background: #9aa6b1;
+  }
+  .resumen {
+    background: #fff;
+    border: 1px solid var(--gris-borde);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+  .resumen h3 {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    color: var(--azul);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .resumen ul { margin: 0; padding-left: 18px; }
+  .resumen li { margin-bottom: 4px; }
+  .msg {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .msg.success { color: var(--verde); }
+  .msg.error { color: var(--rojo); }
+  .msg .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: #5a6b7a;
+  }
+  .spinner {
+    border: 3px solid var(--gris-borde);
+    border-top: 3px solid var(--azul-claro);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .reset-btn {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--azul);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Retiro de Pañol</h1>
+  <p>Group Valpob S.R.L.</p>
+</header>
+
+<main id="app">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    Cargando stock disponible…
+  </div>
+</main>
+
+<script>
+// ====== CONFIGURACIÓN ======
+// Pegá acá la URL de tu Web App de Apps Script (la que termina en /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzoIT7zMjssClpEReEC9gKg3RXL4QvtvGFIyD0tW8hCuiH2n7e3Uq0mhd86FSNuDK6H/exec';
+
+let STOCK = [];
+let ARTICULOS = [];
+let itemCount = 0;
+let itemIdSeq = 0;
+
+const app = document.getElementById('app');
+
+async function init() {
+  try {
+    const res = await fetch(API_URL + '?action=getStock');
+    const data = await res.json();
+    STOCK = data.items || [];
+    ARTICULOS = [...new Set(STOCK.map(i => i.articulo))];
+    renderForm();
+  } catch (err) {
+    app.innerHTML = `
+      <div class="msg error">
+        <span class="icon">⚠️</span>
+        <strong>No se pudo cargar el stock</strong>
+        <p>Verificá tu conexión y volvé a intentar.</p>
+        <button class="reset-btn" onclick="location.reload()">Reintentar</button>
+      </div>`;
+  }
+}
+
+function renderForm() {
+  app.innerHTML = `
+    <div class="card">
+      <label for="fecha">Fecha de retiro</label>
+      <input type="date" id="fecha" value="${todayStr()}">
+
+      <label for="nombre">Nombre y apellido</label>
+      <input type="text" id="nombre" placeholder="Ej: Juan Pérez">
+
+      <label for="cliente">Cliente / Obra</label>
+      <input type="text" id="cliente" placeholder="Ej: GCBA Zona F">
+    </div>
+
+    <div id="items-container"></div>
+
+    <button class="add-btn" id="add-item-btn" type="button">+ Agregar artículo</button>
+
+    <button class="submit-btn" id="submit-btn" type="button">Registrar retiro</button>
+  `;
+
+  document.getElementById('add-item-btn').addEventListener('click', addItem);
+  document.getElementById('submit-btn').addEventListener('click', submitForm);
+
+  addItem(); // primer ítem por defecto
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function getTalles(articulo) {
+  return STOCK.filter(i => i.articulo === articulo);
+}
+
+function addItem() {
+  itemCount++;
+  itemIdSeq++;
+  const id = itemIdSeq;
+  const container = document.getElementById('items-container');
+  const div = document.createElement('div');
+  div.className = 'item-card';
+  div.id = 'item-' + id;
+  div.innerHTML = `
+    <div class="item-num">Artículo ${itemCount}</div>
+    ${itemCount > 1 ? `<button class="remove-btn" onclick="removeItem(${id})" type="button">✕</button>` : ''}
+
+    <label>Artículo</label>
+    <select onchange="onArticuloChange(${id})" id="articulo-${id}">
+      <option value="">Seleccionar…</option>
+      ${ARTICULOS.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('')}
+    </select>
+
+    <div id="talle-wrap-${id}"></div>
+    <div id="stock-info-${id}"></div>
+
+    <label>Cantidad</label>
+    <input type="number" min="1" step="1" id="cantidad-${id}" placeholder="Ej: 2">
+  `;
+  container.appendChild(div);
+  renumberItems();
+}
+
+function removeItem(id) {
+  const el = document.getElementById('item-' + id);
+  if (el) el.remove();
+  itemCount--;
+  renumberItems();
+}
+
+function renumberItems() {
+  const cards = document.querySelectorAll('.item-card');
+  cards.forEach((card, idx) => {
+    card.querySelector('.item-num').textContent = 'Artículo ' + (idx + 1);
+  });
+}
+
+function onArticuloChange(id) {
+  const articulo = document.getElementById('articulo-' + id).value;
+  const talles = getTalles(articulo);
+  const talleWrap = document.getElementById('talle-wrap-' + id);
+  const stockInfo = document.getElementById('stock-info-' + id);
+
+  if (talles.length === 0) {
+    talleWrap.innerHTML = '';
+    stockInfo.innerHTML = '';
+    return;
+  }
+
+  // Si solo hay una opción "U" (unidad), no mostrar selector de talle
+  if (talles.length === 1 && talles[0].talle === 'U') {
+    talleWrap.innerHTML = `<input type="hidden" id="talle-${id}" value="U">`;
+    showStock(stockInfo, talles[0].stock);
+    return;
+  }
+
+  talleWrap.innerHTML = `
+    <label>Talle / especificación</label>
+    <select onchange="onTalleChange(${id})" id="talle-${id}">
+      <option value="">Seleccionar…</option>
+      ${talles.map(t => `<option value="${escapeHtml(t.talle)}">${escapeHtml(t.talle)}</option>`).join('')}
+    </select>
+  `;
+  stockInfo.innerHTML = '';
+}
+
+function onTalleChange(id) {
+  const articulo = document.getElementById('articulo-' + id).value;
+  const talle = document.getElementById('talle-' + id).value;
+  const item = STOCK.find(i => i.articulo === articulo && i.talle === talle);
+  const stockInfo = document.getElementById('stock-info-' + id);
+  if (item) showStock(stockInfo, item.stock);
+}
+
+function showStock(stockInfo, stock) {
+  const low = stock <= 2;
+  stockInfo.innerHTML = `<div class="stock-info ${low ? 'low' : ''}">Stock disponible: ${stock}${low ? ' — ¡quedan pocas unidades!' : ''}</div>`;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function collectItems() {
+  const cards = document.querySelectorAll('.item-card');
+  const items = [];
+  for (const card of cards) {
+    const id = card.id.split('-')[1];
+    const articulo = document.getElementById('articulo-' + id)?.value;
+    const talleEl = document.getElementById('talle-' + id);
+    const talle = talleEl ? talleEl.value : '';
+    const cantidad = document.getElementById('cantidad-' + id)?.value;
+
+    if (!articulo && !cantidad) continue; // bloque vacío, lo ignoramos
+
+    if (!articulo || !talle || !cantidad || Number(cantidad) <= 0) {
+      return { error: 'Completá artículo, talle y cantidad en todos los bloques cargados.' };
+    }
+    items.push({ articulo, talle, cantidad: Number(cantidad) });
+  }
+  if (items.length === 0) {
+    return { error: 'Agregá al menos un artículo.' };
+  }
+  return { items };
+}
+
+async function submitForm() {
+  const fecha = document.getElementById('fecha').value;
+  const nombre = document.getElementById('nombre').value.trim();
+  const cliente = document.getElementById('cliente').value.trim();
+
+  if (!fecha || !nombre || !cliente) {
+    alert('Completá fecha, nombre y cliente/obra.');
+    return;
+  }
+
+  const result = collectItems();
+  if (result.error) {
+    alert(result.error);
+    return;
+  }
+
+  // Mostrar resumen de confirmación
+  showSummary(fecha, nombre, cliente, result.items);
+}
+
+function showSummary(fecha, nombre, cliente, items) {
+  const itemsList = items.map(i =>
+    `<li>${escapeHtml(i.articulo)}${i.talle !== 'U' ? ' – ' + escapeHtml(i.talle) : ''} × ${i.cantidad}</li>`
+  ).join('');
+
+  app.innerHTML = `
+    <div class="resumen">
+      <h3>Confirmar retiro</h3>
+      <p><strong>Fecha:</strong> ${escapeHtml(fecha)}<br>
+         <strong>Nombre:</strong> ${escapeHtml(nombre)}<br>
+         <strong>Cliente/Obra:</strong> ${escapeHtml(cliente)}</p>
+      <h3>Artículos</h3>
+      <ul>${itemsList}</ul>
+    </div>
+    <button class="submit-btn" id="confirm-btn">Confirmar y enviar</button>
+    <button class="reset-btn" id="back-btn">Volver y editar</button>
+  `;
+
+  document.getElementById('back-btn').addEventListener('click', renderForm);
+  document.getElementById('confirm-btn').addEventListener('click', () => sendData(fecha, nombre, cliente, items));
+}
+
+async function sendData(fecha, nombre, cliente, items) {
+  app.innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      Registrando retiro…
+    </div>`;
+
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ fecha, nombre, cliente, items })
+    });
+
+    app.innerHTML = `
+      <div class="msg success">
+        <span class="icon">✅</span>
+        <strong>Retiro registrado correctamente</strong>
+        <p>Gracias, ${escapeHtml(nombre)}.</p>
+        <button class="reset-btn" onclick="location.reload()">Registrar otro retiro</button>
+      </div>`;
+  } catch (err) {
+    app.innerHTML = `
+      <div class="msg error">
+        <span class="icon">⚠️</span>
+        <strong>No se pudo registrar el retiro</strong>
+        <p>Verificá tu conexión e intentá de nuevo.</p>
+        <button class="reset-btn" onclick="location.reload()">Reintentar</button>
+      </div>`;
+  }
+}
+
+init();
+</script>
+
+</body>
+</html>
